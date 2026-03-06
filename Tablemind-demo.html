@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>The Yard — TableMind Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1916;
+    --card: #22201e;
+    --border: #2e2b27;
+    --accent: #e8a030;
+    --accent2: #d4581a;
+    --green: #4caf7d;
+    --red: #e05555;
+    --text: #f0ede8;
+    --muted: #8a8278;
+    --soft: #c4bfb8;
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+background: #0a0908;
+display: flex;
+justify-content: center;
+align-items: flex-start;
+min-height: 100vh;
+font-family: ‘DM Sans’, sans-serif;
+color: var(–text);
+}
+
+.phone-shell {
+width: 100%;
+max-width: 430px;
+min-height: 100vh;
+background: var(–bg);
+position: relative;
+overflow-x: hidden;
+}
+
+/* SCREEN MANAGEMENT */
+.screen { display: none; flex-direction: column; min-height: 100vh; animation: fadeUp 0.35s ease; }
+.screen.active { display: flex; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===================== SPLASH SCREEN ===================== */
+#splash {
+background: var(–bg);
+justify-content: center;
+align-items: center;
+position: relative;
+overflow: hidden;
+}
+
+.splash-bg {
+position: absolute; inset: 0;
+background: radial-gradient(ellipse at 30% 20%, rgba(232,160,48,0.12) 0%, transparent 60%),
+radial-gradient(ellipse at 80% 80%, rgba(212,88,26,0.08) 0%, transparent 50%);
+}
+
+.splash-content { text-align: center; z-index: 2; padding: 40px 30px; }
+
+.splash-badge {
+display: inline-flex; align-items: center; gap: 6px;
+background: rgba(232,160,48,0.12); border: 1px solid rgba(232,160,48,0.3);
+border-radius: 20px; padding: 6px 14px; margin-bottom: 28px;
+font-size: 11px; font-weight: 500; color: var(–accent); letter-spacing: 1.5px; text-transform: uppercase;
+}
+
+.splash-logo {
+font-family: ‘Playfair Display’, serif;
+font-size: 52px; font-weight: 900;
+line-height: 1; margin-bottom: 8px;
+background: linear-gradient(135deg, #f0ede8 0%, var(–accent) 60%, var(–accent2) 100%);
+-webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+.splash-tagline {
+font-size: 13px; color: var(–muted); letter-spacing: 2px;
+text-transform: uppercase; margin-bottom: 48px;
+}
+
+.restaurant-name {
+font-family: ‘Playfair Display’, serif;
+font-size: 28px; color: var(–text); margin-bottom: 4px;
+}
+.restaurant-sub { font-size: 13px; color: var(–muted); margin-bottom: 48px; }
+
+.weather-pill {
+display: inline-flex; align-items: center; gap: 8px;
+background: rgba(232,160,48,0.08); border: 1px solid rgba(232,160,48,0.2);
+border-radius: 12px; padding: 10px 18px; margin-bottom: 48px;
+font-size: 13px; color: var(–soft);
+}
+.weather-pill .temp { font-weight: 600; color: var(–accent); }
+
+.ai-notice {
+background: rgba(76,175,125,0.08); border: 1px solid rgba(76,175,125,0.2);
+border-radius: 12px; padding: 14px 18px; margin-bottom: 40px; text-align: left;
+}
+.ai-notice-label { font-size: 10px; color: var(–green); letter-spacing: 1px; text-transform: uppercase; font-weight: 600; margin-bottom: 4px; }
+.ai-notice-text { font-size: 13px; color: var(–soft); line-height: 1.5; }
+
+.cta-btn {
+width: 100%; padding: 18px; border-radius: 16px; border: none; cursor: pointer;
+font-family: ‘DM Sans’, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: 0.3px;
+background: linear-gradient(135deg, var(–accent) 0%, var(–accent2) 100%);
+color: #0f0e0c; transition: all 0.2s; box-shadow: 0 8px 32px rgba(232,160,48,0.25);
+}
+.cta-btn:active { transform: scale(0.97); }
+
+/* ===================== MENU SCREEN ===================== */
+#menu { background: var(–bg); }
+
+.menu-header {
+background: var(–surface);
+padding: 52px 20px 20px;
+border-bottom: 1px solid var(–border);
+position: sticky; top: 0; z-index: 100;
+}
+
+.menu-header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+
+.header-restaurant { font-family: ‘Playfair Display’, serif; font-size: 22px; font-weight: 700; }
+
+.header-right { display: flex; align-items: center; gap: 10px; }
+
+.live-dot { width: 7px; height: 7px; background: var(–green); border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(76,175,125,0.4); } 50% { opacity: 0.8; box-shadow: 0 0 0 6px rgba(76,175,125,0); } }
+
+.live-label { font-size: 11px; color: var(–green); font-weight: 500; letter-spacing: 0.5px; }
+
+.weather-bar {
+display: flex; align-items: center; gap: 8px;
+background: rgba(232,160,48,0.08); border: 1px solid rgba(232,160,48,0.15);
+border-radius: 10px; padding: 8px 12px; margin-bottom: 16px;
+font-size: 12px; color: var(–soft);
+}
+.weather-bar strong { color: var(–accent); }
+
+.ai-rec {
+background: linear-gradient(135deg, rgba(76,175,125,0.1), rgba(76,175,125,0.05));
+border: 1px solid rgba(76,175,125,0.2); border-radius: 10px;
+padding: 10px 14px; margin-bottom: 16px;
+font-size: 12px; color: var(–soft); line-height: 1.4;
+}
+.ai-rec span { color: var(–green); font-weight: 600; }
+
+/* Category tabs */
+.cat-tabs {
+display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px;
+scrollbar-width: none;
+}
+.cat-tabs::-webkit-scrollbar { display: none; }
+.cat-tab {
+flex-shrink: 0; padding: 8px 16px; border-radius: 20px; border: 1px solid var(–border);
+font-size: 13px; font-weight: 500; color: var(–muted); background: transparent; cursor: pointer;
+transition: all 0.2s; white-space: nowrap;
+}
+.cat-tab.active {
+background: var(–accent); border-color: var(–accent); color: #0f0e0c; font-weight: 600;
+}
+
+/* Menu body */
+.menu-body { padding: 20px; flex: 1; }
+
+.section-label {
+font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+color: var(–muted); font-weight: 600; margin-bottom: 14px; margin-top: 8px;
+}
+
+.menu-card {
+background: var(–card); border: 1px solid var(–border);
+border-radius: 16px; padding: 16px; margin-bottom: 12px;
+cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden;
+}
+.menu-card:active { transform: scale(0.98); }
+.menu-card.featured { border-color: rgba(232,160,48,0.35); background: linear-gradient(135deg, #22201e, #1e1c18); }
+.menu-card.featured::before {
+content: ‘’; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+background: linear-gradient(90deg, var(–accent), var(–accent2));
+}
+
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.card-info { flex: 1; }
+.card-name { font-family: ‘Playfair Display’, serif; font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+.card-desc { font-size: 12px; color: var(–muted); line-height: 1.5; margin-bottom: 10px; }
+
+.card-bottom { display: flex; align-items: center; justify-content: space-between; }
+.card-price { font-family: ‘DM Mono’, monospace; font-size: 18px; font-weight: 500; color: var(–accent); }
+
+.card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag {
+font-size: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
+padding: 3px 8px; border-radius: 6px;
+}
+.tag-hot { background: rgba(232,160,48,0.15); color: var(–accent); }
+.tag-new { background: rgba(76,175,125,0.15); color: var(–green); }
+.tag-spicy { background: rgba(224,85,85,0.15); color: var(–red); }
+.tag-weather { background: rgba(100,150,255,0.15); color: #8ab4ff; }
+
+.order-count {
+font-size: 11px; color: var(–muted); display: flex; align-items: center; gap: 4px;
+}
+.fire { font-size: 13px; }
+
+.add-btn {
+width: 34px; height: 34px; border-radius: 10px; border: none; cursor: pointer;
+background: linear-gradient(135deg, var(–accent), var(–accent2));
+color: #0f0e0c; font-size: 20px; font-weight: 300; display: flex; align-items: center; justify-content: center;
+flex-shrink: 0; transition: all 0.15s; box-shadow: 0 4px 12px rgba(232,160,48,0.2);
+}
+.add-btn:active { transform: scale(0.9); }
+.add-btn.added { background: var(–green); }
+
+/* Stats bar on card */
+.stat-bar { margin-top: 10px; }
+.stat-bar-track { height: 3px; background: var(–border); border-radius: 2px; overflow: hidden; }
+.stat-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(–accent), var(–accent2)); transition: width 1s ease; }
+.stat-bar-label { font-size: 10px; color: var(–muted); margin-top: 4px; display: flex; justify-content: space-between; }
+
+/* ===================== ITEM DETAIL SCREEN ===================== */
+#detail { background: var(–bg); }
+
+.detail-hero {
+height: 260px; position: relative; overflow: hidden;
+background: linear-gradient(135deg, #2a2520, #1a1916);
+display: flex; align-items: center; justify-content: center;
+}
+.detail-hero-emoji { font-size: 100px; }
+.detail-hero-overlay {
+position: absolute; bottom: 0; left: 0; right: 0; height: 120px;
+background: linear-gradient(transparent, var(–bg));
+}
+.back-btn {
+position: absolute; top: 52px; left: 16px;
+width: 38px; height: 38px; border-radius: 50%; background: rgba(15,14,12,0.7);
+border: 1px solid var(–border); display: flex; align-items: center; justify-content: center;
+cursor: pointer; font-size: 18px; color: var(–text); backdrop-filter: blur(8px);
+}
+
+.detail-body { padding: 20px; flex: 1; }
+.detail-name { font-family: ‘Playfair Display’, serif; font-size: 28px; font-weight: 900; margin-bottom: 6px; }
+.detail-price { font-family: ‘DM Mono’, monospace; font-size: 24px; color: var(–accent); margin-bottom: 16px; }
+.detail-desc { font-size: 14px; color: var(–soft); line-height: 1.7; margin-bottom: 24px; }
+
+.detail-stats {
+display: grid; grid-template-columns: 1fr 1fr 1fr;
+gap: 10px; margin-bottom: 24px;
+}
+.detail-stat {
+background: var(–card); border: 1px solid var(–border); border-radius: 12px;
+padding: 12px; text-align: center;
+}
+.detail-stat-val { font-family: ‘DM Mono’, monospace; font-size: 20px; font-weight: 500; color: var(–accent); }
+.detail-stat-label { font-size: 10px; color: var(–muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+.upsell-section { margin-bottom: 24px; }
+.upsell-title { font-size: 13px; font-weight: 600; color: var(–muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+.upsell-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.upsell-row::-webkit-scrollbar { display: none; }
+.upsell-chip {
+flex-shrink: 0; background: var(–card); border: 1px solid var(–border);
+border-radius: 12px; padding: 10px 14px; cursor: pointer; transition: all 0.2s;
+}
+.upsell-chip.selected { border-color: var(–accent); background: rgba(232,160,48,0.08); }
+.upsell-chip-name { font-size: 13px; font-weight: 500; }
+.upsell-chip-price { font-size: 12px; color: var(–accent); font-family: ‘DM Mono’, monospace; }
+
+.add-to-order-btn {
+width: 100%; padding: 18px; border-radius: 16px; border: none; cursor: pointer;
+font-family: ‘DM Sans’, sans-serif; font-size: 16px; font-weight: 600;
+background: linear-gradient(135deg, var(–accent), var(–accent2));
+color: #0f0e0c; transition: all 0.2s; margin-bottom: 12px;
+box-shadow: 0 8px 32px rgba(232,160,48,0.25);
+}
+.add-to-order-btn:active { transform: scale(0.97); }
+
+/* ===================== DASHBOARD SCREEN ===================== */
+#dashboard { background: var(–bg); }
+
+.dash-header {
+background: var(–surface); padding: 52px 20px 20px;
+border-bottom: 1px solid var(–border);
+}
+.dash-title { font-family: ‘Playfair Display’, serif; font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+.dash-sub { font-size: 13px; color: var(–muted); }
+
+.dash-body { padding: 20px; flex: 1; }
+
+.dash-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+
+.dash-card {
+background: var(–card); border: 1px solid var(–border); border-radius: 16px; padding: 16px;
+}
+.dash-card.full { grid-column: 1 / -1; }
+.dash-card.accent-card { border-color: rgba(232,160,48,0.3); background: linear-gradient(135deg, #22201e, #1e1c18); }
+
+.dash-card-label { font-size: 10px; color: var(–muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; font-weight: 600; }
+.dash-card-val { font-family: ‘DM Mono’, monospace; font-size: 28px; font-weight: 500; color: var(–text); }
+.dash-card-val.green { color: var(–green); }
+.dash-card-val.accent { color: var(–accent); }
+.dash-card-sub { font-size: 12px; color: var(–muted); margin-top: 4px; }
+.dash-card-trend { font-size: 12px; color: var(–green); margin-top: 2px; }
+
+.top-items { }
+.top-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(–border); }
+.top-item:last-child { border-bottom: none; }
+.top-item-rank { font-family: ‘DM Mono’, monospace; font-size: 13px; color: var(–muted); width: 20px; }
+.top-item-info { flex: 1; }
+.top-item-name { font-size: 14px; font-weight: 500; }
+.top-item-orders { font-size: 12px; color: var(–muted); }
+.top-item-bar { width: 60px; height: 4px; background: var(–border); border-radius: 2px; overflow: hidden; }
+.top-item-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(–accent), var(–accent2)); }
+
+.insight-card {
+background: linear-gradient(135deg, rgba(76,175,125,0.08), rgba(76,175,125,0.04));
+border: 1px solid rgba(76,175,125,0.2); border-radius: 16px; padding: 16px; margin-bottom: 12px;
+}
+.insight-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.insight-icon { font-size: 18px; }
+.insight-title { font-size: 13px; font-weight: 600; color: var(–green); }
+.insight-text { font-size: 13px; color: var(–soft); line-height: 1.5; }
+
+.weather-insight {
+background: linear-gradient(135deg, rgba(100,150,255,0.08), rgba(100,150,255,0.04));
+border: 1px solid rgba(100,150,255,0.2);
+}
+.weather-insight .insight-title { color: #8ab4ff; }
+
+/* ===================== CART SCREEN ===================== */
+#cart { background: var(–bg); }
+.cart-header { background: var(–surface); padding: 52px 20px 20px; border-bottom: 1px solid var(–border); }
+.cart-title { font-family: ‘Playfair Display’, serif; font-size: 24px; font-weight: 700; }
+.cart-body { padding: 20px; flex: 1; }
+
+.cart-item { display: flex; align-items: center; gap: 12px; padding: 14px; background: var(–card); border: 1px solid var(–border); border-radius: 14px; margin-bottom: 10px; }
+.cart-item-info { flex: 1; }
+.cart-item-name { font-size: 15px; font-weight: 600; }
+.cart-item-mods { font-size: 12px; color: var(–muted); }
+.cart-item-price { font-family: ‘DM Mono’, monospace; color: var(–accent); font-size: 16px; }
+.qty-ctrl { display: flex; align-items: center; gap: 10px; }
+.qty-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(–border); background: var(–surface); color: var(–text); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.qty-num { font-family: ‘DM Mono’, monospace; font-size: 15px; min-width: 16px; text-align: center; }
+
+.cart-summary { background: var(–card); border: 1px solid var(–border); border-radius: 16px; padding: 16px; margin-bottom: 20px; }
+.summary-row { display: flex; justify-content: space-between; font-size: 14px; padding: 4px 0; }
+.summary-row.total { font-size: 16px; font-weight: 700; border-top: 1px solid var(–border); margin-top: 8px; padding-top: 12px; }
+.summary-val { font-family: ‘DM Mono’, monospace; }
+
+.place-order-btn {
+width: 100%; padding: 18px; border-radius: 16px; border: none; cursor: pointer;
+font-family: ‘DM Sans’, sans-serif; font-size: 16px; font-weight: 600;
+background: linear-gradient(135deg, var(–accent), var(–accent2));
+color: #0f0e0c; box-shadow: 0 8px 32px rgba(232,160,48,0.25);
+}
+
+/* ===================== BOTTOM NAV ===================== */
+.bottom-nav {
+position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+width: 100%; max-width: 430px;
+background: rgba(26,25,22,0.95); backdrop-filter: blur(20px);
+border-top: 1px solid var(–border);
+display: flex; padding: 10px 0 24px; z-index: 200;
+}
+.nav-item {
+flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+cursor: pointer; padding: 6px 0; transition: all 0.2s;
+}
+.nav-icon { font-size: 22px; }
+.nav-label { font-size: 10px; color: var(–muted); font-weight: 500; letter-spacing: 0.3px; }
+.nav-item.active .nav-label { color: var(–accent); }
+.nav-badge {
+position: relative; display: inline-block;
+}
+.badge-dot {
+position: absolute; top: -2px; right: -4px;
+width: 8px; height: 8px; background: var(–accent); border-radius: 50%;
+border: 2px solid var(–surface); font-size: 0;
+}
+
+/* Toast notification */
+.toast {
+position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+background: var(–green); color: #0f0e0c; padding: 12px 20px; border-radius: 30px;
+font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none;
+transition: all 0.3s; z-index: 300; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* TableMind watermark */
+.tm-watermark {
+text-align: center; padding: 12px; padding-bottom: 90px;
+font-size: 11px; color: var(–border); letter-spacing: 1px;
+}
+.tm-watermark span { color: var(–muted); }
+
+pb { padding-bottom: 100px; display: block; }
+</style>
+
+</head>
+<body>
+<div class="phone-shell">
+
+  <!-- ===== SPLASH ===== -->
+
+  <div id="splash" class="screen active">
+    <div class="splash-bg"></div>
+    <div class="splash-content">
+      <div class="splash-badge">⚡ Powered by TableMind AI</div>
+      <div class="splash-logo">The Yard</div>
+      <div class="splash-tagline">Bar & Kitchen · Green Bay, WI</div>
+
+```
+  <div class="weather-pill">
+    🌧️ <span>Currently 34°F, rainy in Green Bay</span> &nbsp;·&nbsp; <span class="temp">Cold & Cozy</span>
+  </div>
+
+  <div class="ai-notice">
+    <div class="ai-notice-label">🤖 TableMind AI Notice</div>
+    <div class="ai-notice-text">It's cold and rainy tonight — we've automatically surfaced our best warm dishes and hot cocktails to the top of the menu just for you.</div>
+  </div>
+
+  <button class="cta-btn" onclick="showScreen('menu')">View Tonight's Menu →</button>
+</div>
+```
+
+  </div>
+
+  <!-- ===== MENU ===== -->
+
+  <div id="menu" class="screen">
+    <div class="menu-header">
+      <div class="menu-header-top">
+        <div class="header-restaurant">The Yard 🍺</div>
+        <div class="header-right">
+          <div class="live-dot"></div>
+          <div class="live-label">LIVE MENU</div>
+        </div>
+      </div>
+
+```
+  <div class="weather-bar">
+    🌧️ <strong>34°F & Rainy</strong> — Warm dishes & hot drinks featured tonight
+  </div>
+
+  <div class="ai-rec">
+    <span>🤖 AI Pick:</span> 47 people ordered the French Onion Soup tonight. On cold nights like this, our Spiced Old Fashioned pairs perfectly.
+  </div>
+
+  <div class="cat-tabs">
+    <div class="cat-tab active" onclick="filterCat(this,'all')">All</div>
+    <div class="cat-tab" onclick="filterCat(this,'warm')">🔥 Warm Picks</div>
+    <div class="cat-tab" onclick="filterCat(this,'starters')">Starters</div>
+    <div class="cat-tab" onclick="filterCat(this,'mains')">Mains</div>
+    <div class="cat-tab" onclick="filterCat(this,'drinks')">Drinks</div>
+    <div class="cat-tab" onclick="filterCat(this,'desserts')">Desserts</div>
+  </div>
+</div>
+
+<div class="menu-body">
+  <div class="section-label">🔥 Trending Tonight</div>
+
+  <!-- Featured Card -->
+  <div class="menu-card featured" onclick="showDetail('fish-fry')">
+    <div class="card-top">
+      <div class="card-info">
+        <div class="card-name">Friday Fish Fry 🐟</div>
+        <div class="card-desc">Beer-battered walleye, hand-cut fries, homemade coleslaw & rye bread. A Green Bay tradition.</div>
+        <div class="card-tags">
+          <span class="tag tag-hot">🔥 #1 Today</span>
+          <span class="tag tag-weather">❄️ Cold Night Pick</span>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addToCart(event,'Fish Fry','$16.99')">+</button>
+    </div>
+    <div class="card-bottom" style="margin-top:12px">
+      <div class="card-price">$16.99</div>
+      <div class="order-count"><span class="fire">🔥</span> 83 ordered today</div>
+    </div>
+    <div class="stat-bar">
+      <div class="stat-bar-track"><div class="stat-bar-fill" style="width:92%"></div></div>
+      <div class="stat-bar-label"><span>Popularity today</span><span>92%</span></div>
+    </div>
+  </div>
+
+  <!-- French Onion Soup -->
+  <div class="menu-card featured" onclick="showDetail('soup')">
+    <div class="card-top">
+      <div class="card-info">
+        <div class="card-name">French Onion Soup 🍲</div>
+        <div class="card-desc">Rich beef broth, caramelized onions, crouton, gruyère & Swiss. Broiled to perfection.</div>
+        <div class="card-tags">
+          <span class="tag tag-weather">🌧️ AI Rainy Day Pick</span>
+          <span class="tag tag-hot">Trending</span>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addToCart(event,'French Onion Soup','$9.99')">+</button>
+    </div>
+    <div class="card-bottom" style="margin-top:12px">
+      <div class="card-price">$9.99</div>
+      <div class="order-count"><span class="fire">🔥</span> 47 ordered today</div>
+    </div>
+    <div class="stat-bar">
+      <div class="stat-bar-track"><div class="stat-bar-fill" style="width:71%"></div></div>
+      <div class="stat-bar-label"><span>Up 34% on cold days</span><span>71%</span></div>
+    </div>
+  </div>
+
+  <div class="section-label" style="margin-top:20px">Starters</div>
+
+  <div class="menu-card" onclick="showDetail('wings')">
+    <div class="card-top">
+      <div class="card-info">
+        <div class="card-name">Yard Wings 🍗</div>
+        <div class="card-desc">Choice of Buffalo, BBQ, or Garlic Parmesan. 10 wings, celery & blue cheese.</div>
+        <div class="card-tags">
+          <span class="tag tag-spicy">🌶 Spicy Avail.</span>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addToCart(event,'Yard Wings','$13.99')">+</button>
+    </div>
+    <div class="card-bottom" style="margin-top:12px">
+      <div class="card-price">$13.99</div>
+      <div class="order-count">31 ordered today</div>
+    </div>
+  </div>
+
+  <div class="menu-card" onclick="showDetail('pretzel')">
+    <div class="card-top">
+      <div class="card-info">
+        <div class="card-name">Bavarian Pretzel 🥨</div>
+        <div class="card-desc">Giant warm pretzel with beer cheese dip and whole grain mustard.</div>
+        <div class="card-tags">
+          <span class="tag tag-new">✨ New</span>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addToCart(event,'Bavarian Pretzel','$10.99')">+</button>
+    </div>
+    <div class="card-bottom" style="margin-top:12px">
+      <div class="card-price">$10.99</div>
+      <div class="order-count">18 ordered today</div>
+    </div>
+  </div>
+
+  <div class="section-label" style="margin-top:20px">Mains</div>
+
+  <div class="menu-card" onclick="showDetail('burger')">
+    <div class="card-top">
+      <div class="card-info">
+        <div class="card-name">Yard Smash Burger 🍔</div>
+        <div class="card-desc">Double smash patty, American cheese, caramelized onion, house sauce, brioche bun.</div>
+        <div class="card-tags">
+          <span class="tag tag-hot">Fan Fave</span>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addToCart(event,'Smash Burger','$14.99')">+</button>
+    </div>
+    <div class="card-bottom" style="margin-top:12px">
+      <div class="card-price">$14.99</div>
+      <div class="order-count">52 ordered today</div>
+    </div>
+  </div>
+
+  <div class="menu-card">
+    <div class="card-top">
+      <div class="card-info">
+        <div class="card-name">Chicken Pot Pie 🥧</div>
+        <div class="card-desc">Slow-cooked chicken, seasonal vegetables, flaky pastry crust. Served piping hot.</div>
+        <div class="card-tags">
+          <span class="tag tag-weather">❄️ Cold Night Pick</span>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addToCart(event,'Chicken Pot Pie','$15.99')">+</button>
+    </div>
+    <div class="card-bottom" style="margin-top:12px">
+      <div class="card-price">$15.99</div>
+      <div class="order-count">29 ordered today</div>
+    </div>
+  </div>
+
+  <div class="section-label" style="margin-top:20px">🍹 Drinks — Hot Tonight</div>
+
+  <div class="menu-card featured">
+    <div class="card-top">
+      <div class="card-info">
+        <div class="card-name">Spiced Old Fashioned 🥃</div>
+        <div class="card-desc">Bulleit Rye, house spiced syrup, Angostura bitters, orange peel.</div>
+        <div class="card-tags">
+          <span class="tag tag-weather">🌧️ AI Rainy Pick</span>
+          <span class="tag tag-hot">🔥 Hot Item</span>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addToCart(event,'Spiced Old Fashioned','$11.00')">+</button>
+    </div>
+    <div class="card-bottom" style="margin-top:12px">
+      <div class="card-price">$11.00</div>
+      <div class="order-count">38 ordered tonight</div>
+    </div>
+  </div>
+
+  <div class="menu-card">
+    <div class="card-top">
+      <div class="card-info">
+        <div class="card-name">Hot Buttered Rum ☕</div>
+        <div class="card-desc">Dark rum, butter, brown sugar, warm spices. A Wisconsin winter staple.</div>
+        <div class="card-tags">
+          <span class="tag tag-weather">❄️ Cold Night Pick</span>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addToCart(event,'Hot Buttered Rum','$10.00')">+</button>
+    </div>
+    <div class="card-bottom" style="margin-top:12px">
+      <div class="card-price">$10.00</div>
+      <div class="order-count">22 ordered tonight</div>
+    </div>
+  </div>
+
+  <div class="menu-card">
+    <div class="card-top">
+      <div class="card-info">
+        <div class="card-name">Spotted Cow Draft 🍺</div>
+        <div class="card-desc">New Glarus Brewing. Wisconsin's most beloved craft beer. 16oz pour.</div>
+        <div class="card-tags">
+          <span class="tag tag-hot">WI Local</span>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addToCart(event,'Spotted Cow Draft','$6.50')">+</button>
+    </div>
+    <div class="card-bottom" style="margin-top:12px">
+      <div class="card-price">$6.50</div>
+      <div class="order-count">61 ordered today</div>
+    </div>
+  </div>
+
+  <div class="tm-watermark">⚡ <span>Powered by TableMind AI</span></div>
+  <pb></pb>
+</div>
+```
+
+  </div>
+
+  <!-- ===== ITEM DETAIL ===== -->
+
+  <div id="detail" class="screen">
+    <div class="detail-hero">
+      <div class="detail-hero-emoji" id="detail-emoji">🐟</div>
+      <div class="detail-hero-overlay"></div>
+      <div class="back-btn" onclick="showScreen('menu')">←</div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-name" id="detail-name">Friday Fish Fry</div>
+      <div class="detail-price" id="detail-price">$16.99</div>
+      <div class="detail-desc" id="detail-desc">Beer-battered walleye, hand-cut fries, homemade coleslaw & rye bread. A true Green Bay Friday tradition since 1987.</div>
+
+```
+  <div class="detail-stats">
+    <div class="detail-stat">
+      <div class="detail-stat-val" id="detail-orders">83</div>
+      <div class="detail-stat-label">Today</div>
+    </div>
+    <div class="detail-stat">
+      <div class="detail-stat-val" id="detail-week">412</div>
+      <div class="detail-stat-label">This Week</div>
+    </div>
+    <div class="detail-stat">
+      <div class="detail-stat-val" id="detail-rank">#1</div>
+      <div class="detail-stat-label">Rank Today</div>
+    </div>
+  </div>
+
+  <div class="upsell-section">
+    <div class="upsell-title">Add to your order</div>
+    <div class="upsell-row">
+      <div class="upsell-chip" onclick="toggleUpsell(this)">
+        <div class="upsell-chip-name">Cup of Soup</div>
+        <div class="upsell-chip-price">+$4.00</div>
+      </div>
+      <div class="upsell-chip" onclick="toggleUpsell(this)">
+        <div class="upsell-chip-name">Extra Tartar</div>
+        <div class="upsell-chip-price">+$1.00</div>
+      </div>
+      <div class="upsell-chip" onclick="toggleUpsell(this)">
+        <div class="upsell-chip-name">Side Salad</div>
+        <div class="upsell-chip-price">+$3.50</div>
+      </div>
+      <div class="upsell-chip" onclick="toggleUpsell(this)">
+        <div class="upsell-chip-name">Spotted Cow</div>
+        <div class="upsell-chip-price">+$6.50</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="add-to-order-btn" onclick="addFromDetail()">Add to Order — <span id="detail-total">$16.99</span></button>
+  <pb></pb>
+</div>
+```
+
+  </div>
+
+  <!-- ===== DASHBOARD ===== -->
+
+  <div id="dashboard" class="screen">
+    <div class="dash-header">
+      <div class="dash-title">Owner Dashboard 📊</div>
+      <div class="dash-sub">The Yard · Friday, Tonight</div>
+    </div>
+    <div class="dash-body">
+
+```
+  <div class="insight-card weather-insight">
+    <div class="insight-header">
+      <div class="insight-icon">🌧️</div>
+      <div class="insight-title">Weather Intelligence Active</div>
+    </div>
+    <div class="insight-text">It's 34°F and raining. TableMind has surfaced warm dishes to the top of the menu. Soup orders are up <strong>34%</strong> vs. your average Friday.</div>
+  </div>
+
+  <div class="dash-row">
+    <div class="dash-card accent-card">
+      <div class="dash-card-label">Revenue Today</div>
+      <div class="dash-card-val accent">$2,847</div>
+      <div class="dash-card-trend">↑ 18% vs last Fri</div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-label">Menu Scans</div>
+      <div class="dash-card-val">341</div>
+      <div class="dash-card-sub">Today</div>
+    </div>
+  </div>
+
+  <div class="dash-row">
+    <div class="dash-card">
+      <div class="dash-card-label">Tables Served</div>
+      <div class="dash-card-val green">87</div>
+      <div class="dash-card-sub">Tonight</div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-label">Avg Check</div>
+      <div class="dash-card-val">$32.70</div>
+      <div class="dash-card-trend">↑ $4.20 vs avg</div>
+    </div>
+  </div>
+
+  <div class="dash-card full" style="margin-bottom:12px">
+    <div class="dash-card-label">🏆 Top Items Tonight</div>
+    <div class="top-items">
+      <div class="top-item">
+        <div class="top-item-rank">01</div>
+        <div class="top-item-info">
+          <div class="top-item-name">Friday Fish Fry 🐟</div>
+          <div class="top-item-orders">83 orders · $1,410 revenue</div>
+        </div>
+        <div class="top-item-bar"><div class="top-item-fill" style="width:100%"></div></div>
+      </div>
+      <div class="top-item">
+        <div class="top-item-rank">02</div>
+        <div class="top-item-info">
+          <div class="top-item-name">Spotted Cow Draft 🍺</div>
+          <div class="top-item-orders">61 orders · $397 revenue</div>
+        </div>
+        <div class="top-item-bar"><div class="top-item-fill" style="width:74%"></div></div>
+      </div>
+      <div class="top-item">
+        <div class="top-item-rank">03</div>
+        <div class="top-item-info">
+          <div class="top-item-name">Smash Burger 🍔</div>
+          <div class="top-item-orders">52 orders · $780 revenue</div>
+        </div>
+        <div class="top-item-bar"><div class="top-item-fill" style="width:63%"></div></div>
+      </div>
+      <div class="top-item">
+        <div class="top-item-rank">04</div>
+        <div class="top-item-info">
+          <div class="top-item-name">French Onion Soup 🍲</div>
+          <div class="top-item-orders">47 orders · $470 revenue</div>
+        </div>
+        <div class="top-item-bar"><div class="top-item-fill" style="width:57%"></div></div>
+      </div>
+      <div class="top-item">
+        <div class="top-item-rank">05</div>
+        <div class="top-item-info">
+          <div class="top-item-name">Spiced Old Fashioned 🥃</div>
+          <div class="top-item-orders">38 orders · $418 revenue</div>
+        </div>
+        <div class="top-item-bar"><div class="top-item-fill" style="width:46%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight-card">
+    <div class="insight-header">
+      <div class="insight-icon">🤖</div>
+      <div class="insight-title">AI Menu Insight</div>
+    </div>
+    <div class="insight-text">Your Chicken Caesar gets viewed by 34% of customers but only ordered by 8%. Consider lowering the price by $2 or updating the description — it may be a presentation problem, not a taste problem.</div>
+  </div>
+
+  <div class="insight-card" style="background: linear-gradient(135deg, rgba(232,160,48,0.08), rgba(232,160,48,0.04)); border-color: rgba(232,160,48,0.2);">
+    <div class="insight-header">
+      <div class="insight-icon">📅</div>
+      <div class="insight-title" style="color: var(--accent);">Packers Game Sunday</div>
+    </div>
+    <div class="insight-text">Game Day Mode activates automatically Sunday at noon. Shareable apps and drink specials will lead the menu. Based on last game day, expect 40% more traffic 1 hour before kickoff.</div>
+  </div>
+
+  <div class="tm-watermark">⚡ <span>TableMind AI Dashboard</span></div>
+  <pb></pb>
+</div>
+```
+
+  </div>
+
+  <!-- ===== CART ===== -->
+
+  <div id="cart" class="screen">
+    <div class="cart-header">
+      <div class="cart-title">Your Order 🧾</div>
+    </div>
+    <div class="cart-body">
+      <div id="cart-items"></div>
+      <div id="cart-summary" class="cart-summary" style="display:none">
+        <div class="summary-row"><span>Subtotal</span><span class="summary-val" id="subtotal">$0.00</span></div>
+        <div class="summary-row"><span>Tax (5.5%)</span><span class="summary-val" id="tax">$0.00</span></div>
+        <div class="summary-row total"><span>Total</span><span class="summary-val" id="total">$0.00</span></div>
+      </div>
+      <div id="empty-cart" style="text-align:center; padding: 60px 20px; color: var(--muted);">
+        <div style="font-size:48px; margin-bottom:16px">🍽️</div>
+        <div style="font-size:16px; font-weight:600; margin-bottom:8px; color:var(--soft)">Your order is empty</div>
+        <div style="font-size:13px">Browse the menu and add something delicious</div>
+      </div>
+      <button class="place-order-btn" id="place-btn" style="display:none" onclick="placeOrder()">Send to Kitchen 🍳</button>
+      <pb></pb>
+    </div>
+  </div>
+
+  <!-- ===== BOTTOM NAV ===== -->
+
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-menu" onclick="navTo('menu','nav-menu')">
+      <div class="nav-icon">🍽️</div>
+      <div class="nav-label">Menu</div>
+    </div>
+    <div class="nav-item" id="nav-dashboard" onclick="navTo('dashboard','nav-dashboard')">
+      <div class="nav-icon">📊</div>
+      <div class="nav-label">Dashboard</div>
+    </div>
+    <div class="nav-item" id="nav-cart" onclick="navTo('cart','nav-cart')">
+      <div class="nav-badge">
+        <div class="nav-icon">🛒</div>
+        <div class="badge-dot" id="cart-badge" style="display:none"></div>
+      </div>
+      <div class="nav-label">Order</div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+
+  <div class="toast" id="toast"></div>
+
+</div>
+
+<script>
+  let cartItems = [];
+  let currentDetailItem = null;
+
+  const items = {
+    'fish-fry': { name:'Friday Fish Fry', emoji:'🐟', price:'$16.99', desc:'Beer-battered walleye, hand-cut fries, homemade coleslaw & rye bread. A true Green Bay Friday tradition since 1987.', orders:'83', week:'412', rank:'#1' },
+    'soup': { name:'French Onion Soup', emoji:'🍲', price:'$9.99', desc:'Rich beef broth, caramelized onions, toasted crouton, gruyère & Swiss cheese. Broiled to golden perfection.', orders:'47', week:'198', rank:'#4' },
+    'wings': { name:'Yard Wings', emoji:'🍗', price:'$13.99', desc:'10 crispy wings, your choice of Buffalo, BBQ, or Garlic Parmesan. Served with celery & blue cheese.', orders:'31', week:'154', rank:'#6' },
+    'pretzel': { name:'Bavarian Pretzel', emoji:'🥨', price:'$10.99', desc:'Giant warm soft pretzel, freshly baked. Served with our house beer cheese dip and whole grain mustard.', orders:'18', week:'72', rank:'#9' },
+    'burger': { name:'Yard Smash Burger', emoji:'🍔', price:'$14.99', desc:'Two smash patties, double American cheese, caramelized onions, house sauce on a toasted brioche bun.', orders:'52', week:'289', rank:'#2' },
+  };
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0,0);
+  }
+
+  function navTo(screenId, navId) {
+    showScreen(screenId);
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(navId).classList.add('active');
+  }
+
+  function filterCat(el, cat) {
+    document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function showDetail(itemId) {
+    const item = items[itemId];
+    if (!item) return;
+    currentDetailItem = item;
+    document.getElementById('detail-emoji').textContent = item.emoji;
+    document.getElementById('detail-name').textContent = item.name;
+    document.getElementById('detail-price').textContent = item.price;
+    document.getElementById('detail-desc').textContent = item.desc;
+    document.getElementById('detail-orders').textContent = item.orders;
+    document.getElementById('detail-week').textContent = item.week;
+    document.getElementById('detail-rank').textContent = item.rank;
+    document.getElementById('detail-total').textContent = item.price;
+    document.querySelectorAll('.upsell-chip').forEach(c => c.classList.remove('selected'));
+    showScreen('detail');
+  }
+
+  function toggleUpsell(el) {
+    el.classList.toggle('selected');
+    if (currentDetailItem) {
+      let base = parseFloat(currentDetailItem.price.replace('$',''));
+      document.querySelectorAll('.upsell-chip.selected').forEach(c => {
+        base += parseFloat(c.querySelector('.upsell-chip-price').textContent.replace('+$',''));
+      });
+      document.getElementById('detail-total').textContent = '$' + base.toFixed(2);
+    }
+  }
+
+  function addFromDetail() {
+    if (!currentDetailItem) return;
+    let total = document.getElementById('detail-total').textContent;
+    addItem(currentDetailItem.name, total);
+    showScreen('menu');
+    document.getElementById('nav-menu').click();
+  }
+
+  function addToCart(event, name, price) {
+    event.stopPropagation();
+    addItem(name, price);
+    const btn = event.target;
+    btn.textContent = '✓';
+    btn.classList.add('added');
+    setTimeout(() => { btn.textContent = '+'; btn.classList.remove('added'); }, 1500);
+  }
+
+  function addItem(name, price) {
+    const existing = cartItems.find(i => i.name === name);
+    if (existing) { existing.qty++; }
+    else { cartItems.push({ name, price, qty: 1 }); }
+    updateCart();
+    showToast('Added to order ✓');
+    document.getElementById('cart-badge').style.display = 'block';
+  }
+
+  function updateCart() {
+    const container = document.getElementById('cart-items');
+    const empty = document.getElementById('empty-cart');
+    const summary = document.getElementById('cart-summary');
+    const placeBtn = document.getElementById('place-btn');
+
+    if (cartItems.length === 0) {
+      container.innerHTML = '';
+      empty.style.display = 'block';
+      summary.style.display = 'none';
+      placeBtn.style.display = 'none';
+      document.getElementById('cart-badge').style.display = 'none';
+      return;
+    }
+
+    empty.style.display = 'none';
+    summary.style.display = 'block';
+    placeBtn.style.display = 'block';
+
+    container.innerHTML = cartItems.map((item, idx) => `
+      <div class="cart-item">
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-mods">${item.price} each</div>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty(${idx}, -1)">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+        </div>
+        <div class="cart-item-price">$${(parseFloat(item.price.replace('$','')) * item.qty).toFixed(2)}</div>
+      </div>
+    `).join('');
+
+    let subtotal = cartItems.reduce((sum, i) => sum + parseFloat(i.price.replace('$','')) * i.qty, 0);
+    let tax = subtotal * 0.055;
+    document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
+    document.getElementById('tax').textContent = '$' + tax.toFixed(2);
+    document.getElementById('total').textContent = '$' + (subtotal + tax).toFixed(2);
+  }
+
+  function changeQty(idx, delta) {
+    cartItems[idx].qty += delta;
+    if (cartItems[idx].qty <= 0) cartItems.splice(idx, 1);
+    updateCart();
+  }
+
+  function placeOrder() {
+    showToast('🍳 Order sent to kitchen!');
+    cartItems = [];
+    updateCart();
+    setTimeout(() => navTo('menu', 'nav-menu'), 1500);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+</script>
+
+</body>
+</html>
